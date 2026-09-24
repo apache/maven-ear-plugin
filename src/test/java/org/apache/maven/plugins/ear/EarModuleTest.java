@@ -113,4 +113,16 @@ class EarModuleTest {
         assertTrue(exception.getMessage().contains("Could not resolve artifact"));
         assertTrue(exception.getMessage().contains("null:null:jar"));
     }
+
+    @Test
+    void gettersDoNotModifyConfiguredPaths() {
+        AbstractEarModule module = new JarModule();
+        module.bundleDir = "/APP-INF/lib";
+        module.libDirectory = "/libraries";
+
+        assertEquals("APP-INF/lib/", module.getBundleDir());
+        assertEquals("/APP-INF/lib", module.bundleDir);
+        assertEquals("libraries/", module.getLibDir());
+        assertEquals("/libraries", module.libDirectory);
+    }
 }
