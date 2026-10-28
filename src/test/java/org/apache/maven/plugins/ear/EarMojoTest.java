@@ -20,6 +20,7 @@ package org.apache.maven.plugins.ear;
 
 import java.io.File;
 import java.lang.reflect.Method;
+import java.nio.file.Path;
 import java.util.Arrays;
 
 import org.junit.jupiter.api.Test;
@@ -63,5 +64,12 @@ class EarMojoTest {
         assertEquals(Arrays.asList("jar", "war"), EarMojo.parseUnpackTypes("jar, war,"));
         assertEquals(Arrays.asList("jar", "war"), EarMojo.parseUnpackTypes("jar, ,war"));
         assertEquals(Arrays.asList(), EarMojo.parseUnpackTypes(null));
+    }
+
+    @Test
+    void rootLibraryDirectoryResolvesInsideUnpackedModule() {
+        Path moduleRoot = tempDir.toPath();
+
+        assertEquals(moduleRoot, EarMojo.resolveModuleLibDirectory(moduleRoot, "/"));
     }
 }
