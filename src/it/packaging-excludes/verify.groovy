@@ -33,7 +33,7 @@ for ( String included : includedEntries ) {
     }
 }
 
-String[] excludedEntries = ["commons-lang-commons-lang-2.6.jar"]
+String[] excludedEntries = ["eartest-lang-sample-one-1.0.jar"]
 for ( String excluded : excludedEntries ) {
     System.out.println( "Checking for excluded artifact " + excluded )
     if ( jar.getEntry( excluded ) != null ) {

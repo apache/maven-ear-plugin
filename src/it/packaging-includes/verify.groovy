@@ -25,7 +25,7 @@ assert jarFile.isFile() : "Missing file: " + jarFile
 
 JarFile jar = new JarFile( jarFile )
 
-String[] includedEntries = ["commons-lang-commons-lang-2.6.jar", "META-INF/application.xml", "META-INF/MANIFEST.MF"]
+String[] includedEntries = ["eartest-lang-sample-one-1.0.jar", "META-INF/application.xml", "META-INF/MANIFEST.MF"]
 for ( String included : includedEntries ) {
     System.out.println( "Checking for included archive entry " + included )
     if ( jar.getEntry( included ) == null ) {
@@ -33,7 +33,7 @@ for ( String included : includedEntries ) {
     }
 }
 
-String[] excludedEntries = ["commons-io-commons-io-2.14.0.jar"]
+String[] excludedEntries = ["eartest-jar-sample-one-1.0.jar"]
 for ( String excluded : excludedEntries ) {
     System.out.println( "Checking for excluded artifact " + excluded )
     if ( jar.getEntry( excluded ) != null ) {

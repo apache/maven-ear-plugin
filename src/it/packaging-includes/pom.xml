@@ -32,14 +32,14 @@ under the License.
 
   <dependencies>
     <dependency>
-      <groupId>commons-io</groupId>
-      <artifactId>commons-io</artifactId>
-      <version>2.14.0</version>
+      <groupId>eartest</groupId>
+      <artifactId>jar-sample-one</artifactId>
+      <version>1.0</version>
     </dependency>
     <dependency>
-      <groupId>commons-lang</groupId>
-      <artifactId>commons-lang</artifactId>
-      <version>2.6</version>
+      <groupId>eartest</groupId>
+      <artifactId>lang-sample-one</artifactId>
+      <version>1.0</version>
     </dependency>
   </dependencies>
 
@@ -50,7 +50,7 @@ under the License.
         <artifactId>maven-ear-plugin</artifactId>
         <version>@project.version@</version>
         <configuration>
-          <packagingIncludes>commons-lang-*.jar,META-INF/**</packagingIncludes>
+          <packagingIncludes>eartest-lang-*.jar,META-INF/**</packagingIncludes>
         </configuration>
       </plugin>
     </plugins>
