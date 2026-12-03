@@ -33,7 +33,7 @@ for ( String included : includedEntries ) {
     }
 }
 
-String[] excludedEntries = ["commons-io-2.11.0.jar"]
+String[] excludedEntries = ["commons-io-commons-io-2.14.0.jar"]
 for ( String excluded : excludedEntries ) {
     System.out.println( "Checking for excluded artifact " + excluded )
     if ( jar.getEntry( excluded ) != null ) {
