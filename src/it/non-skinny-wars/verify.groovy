@@ -25,7 +25,7 @@ assert jarFile.isFile() : "Missing file: " + jarFile
 
 JarFile jar = new JarFile( jarFile )
 
-String[] includedEntries = ["WEB-INF/web.xml", "META-INF/MANIFEST.MF", "WEB-INF/lib/commons-lang-2.6.jar"]
+String[] includedEntries = ["WEB-INF/web.xml", "META-INF/MANIFEST.MF", "WEB-INF/lib/lang-sample-one-1.0.jar"]
 for ( String included : includedEntries ) {
     System.out.println( "Checking for included archive entry " + included )
     if ( jar.getEntry( included ) == null ) {
@@ -42,7 +42,7 @@ assert jarFile.isFile() : "Missing file: " + jarFile
 
 jar = new JarFile( jarFile )
 
-includedEntries = ["WEB-INF/web.xml", "META-INF/MANIFEST.MF", "WEB-INF/lib/commons-lang-2.6.jar"]
+includedEntries = ["WEB-INF/web.xml", "META-INF/MANIFEST.MF", "WEB-INF/lib/lang-sample-one-1.0.jar"]
 for ( String included : includedEntries ) {
     System.out.println( "Checking for included archive entry " + included )
     if ( jar.getEntry( included ) == null ) {
