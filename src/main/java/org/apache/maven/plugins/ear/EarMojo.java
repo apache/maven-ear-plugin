@@ -58,6 +58,7 @@ import org.apache.maven.plugins.annotations.ResolutionScope;
 import org.apache.maven.plugins.ear.util.EarMavenArchiver;
 import org.apache.maven.plugins.ear.util.JavaEEVersion;
 import org.apache.maven.project.MavenProjectHelper;
+import org.apache.maven.shared.filtering.ChangeDetection;
 import org.apache.maven.shared.filtering.FilterWrapper;
 import org.apache.maven.shared.filtering.MavenFileFilter;
 import org.apache.maven.shared.filtering.MavenFilteringException;
@@ -639,7 +640,7 @@ public class EarMojo extends AbstractEarMojo {
             throws MavenFilteringException, IOException, MojoExecutionException {
         createParentIfNecessary(target);
         if (filtering && !isNonFilteredExtension(source.getName())) {
-            mavenFileFilter.copyFile(source, target, true, getFilterWrappers(), encoding);
+            mavenFileFilter.copyFile(source, target, true, getFilterWrappers(), encoding, ChangeDetection.CONTENT);
         } else {
             Files.copy(
                     source.toPath(), target.toPath(), LinkOption.NOFOLLOW_LINKS, StandardCopyOption.REPLACE_EXISTING);
