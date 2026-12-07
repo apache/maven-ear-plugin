@@ -45,6 +45,10 @@ For available configuration options for these artifacts, please see the [modules
 
 For more information please visit [Jakarta EE](https://jakarta.ee/) [Java EE at a glance](https://www.oracle.com/java/technologies/java-ee-glance.html).
 
+## Version 3.5.0
+
+- Require _Maven 3.9.0_ at least.
+
 ## Version 3.4.0
 
 - Require _Maven 3.6.3_ at least.
