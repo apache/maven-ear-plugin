@@ -58,16 +58,16 @@
                 org.apache.maven.plugins:maven-ear-plugin:${project.version}:generate-application-xml
               </generate-resources>
               <process-resources>
-                org.apache.maven.plugins:maven-resources-plugin:3.0.2:resources
+                org.apache.maven.plugins:maven-resources-plugin:${version.maven-resources-plugin}:resources
               </process-resources>
               <package>
                 org.apache.maven.plugins:maven-ear-plugin:${project.version}:ear
               </package>
               <install>
-                org.apache.maven.plugins:maven-install-plugin:2.5.2:install
+                org.apache.maven.plugins:maven-install-plugin:${version.maven-install-plugin}:install
               </install>
               <deploy>
-                org.apache.maven.plugins:maven-deploy-plugin:2.8.2:deploy
+                org.apache.maven.plugins:maven-deploy-plugin:${version.maven-deploy-plugin}:deploy
               </deploy>
             </phases>
             <!-- END SNIPPET: ear-lifecycle -->
