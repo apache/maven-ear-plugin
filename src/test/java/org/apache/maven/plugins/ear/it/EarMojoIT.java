@@ -37,6 +37,7 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
@@ -59,7 +60,7 @@ class EarMojoIT extends AbstractEarPluginIT {
                         .getBytes(StandardCharsets.UTF_8));
         executeMojo(project, true, false);
         try (JarFile ear = new JarFile(getEarArchive(project, projectName))) {
-            org.junit.jupiter.api.Assertions.assertNull(ear.getJarEntry("META-INF/application.xml"));
+            assertNull(ear.getJarEntry("META-INF/application.xml"));
         }
     }
 
