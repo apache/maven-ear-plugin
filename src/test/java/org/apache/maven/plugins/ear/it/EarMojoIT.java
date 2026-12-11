@@ -58,7 +58,7 @@ class EarMojoIT extends AbstractEarPluginIT {
                     war.getManifest().getMainAttributes().getValue("Class-Path"));
         }
     }
-  
+
     void testDisableApplicationXmlWithoutClean() throws Exception {
         String projectName = "project-605";
         File project = executeMojo(projectName, true, false);
