@@ -38,6 +38,7 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
@@ -60,8 +61,7 @@ class EarMojoIT extends AbstractEarPluginIT {
         try (JarFile ear = new JarFile(getEarArchive(project, projectName));
                 JarInputStream war =
                         new JarInputStream(ear.getInputStream(ear.getJarEntry("eartest-war-sample-one-1.0.war")))) {
-            org.junit.jupiter.api.Assertions.assertNull(
-                    war.getManifest().getMainAttributes().getValue("Class-Path"));
+            assertNull(war.getManifest().getMainAttributes().getValue("Class-Path"));
         }
     }
 
