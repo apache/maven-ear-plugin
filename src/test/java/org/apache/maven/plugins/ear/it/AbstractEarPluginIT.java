@@ -88,9 +88,11 @@ public abstract class AbstractEarPluginIT {
      */
     protected File executeMojo(final String projectName, boolean expectNoError, boolean cleanBeforeExecute)
             throws IOException {
-        System.out.println("  Building: " + projectName);
+        return executeMojo(getTestDir(projectName), expectNoError, cleanBeforeExecute);
+    }
 
-        File testDir = getTestDir(projectName);
+    protected File executeMojo(File testDir, boolean expectNoError, boolean cleanBeforeExecute) throws IOException {
+        String projectName = testDir.getName();
 
         String mavenHome = System.getProperty("maven.home");
         if (mavenHome == null || mavenHome.isEmpty()) {

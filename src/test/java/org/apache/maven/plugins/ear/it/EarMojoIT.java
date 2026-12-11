@@ -37,12 +37,32 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * @author <a href="snicoll@apache.org">Stephane Nicoll</a>
  */
 class EarMojoIT extends AbstractEarPluginIT {
+
+    @Test
+    void testDisableApplicationXmlWithoutClean() throws Exception {
+        String projectName = "project-605";
+        File project = executeMojo(projectName, true, false);
+        Path pom = project.toPath().resolve("pom.xml");
+        String originalPom = new String(Files.readAllBytes(pom), StandardCharsets.UTF_8);
+        Files.write(
+                pom,
+                originalPom
+                        .replace(
+                                "<generateApplicationXml>true</generateApplicationXml>",
+                                "<generateApplicationXml>false</generateApplicationXml>")
+                        .getBytes(StandardCharsets.UTF_8));
+        executeMojo(project, true, false);
+        try (JarFile ear = new JarFile(getEarArchive(project, projectName))) {
+            assertNull(ear.getJarEntry("META-INF/application.xml"));
+        }
+    }
 
     /**
      * Builds an EAR with a single EJB and no configuration.
