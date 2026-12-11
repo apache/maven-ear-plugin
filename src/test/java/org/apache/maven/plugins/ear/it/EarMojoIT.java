@@ -38,6 +38,7 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
@@ -55,6 +56,24 @@ class EarMojoIT extends AbstractEarPluginIT {
             assertEquals(
                     "../shared/eartest-jar-sample-one-1.0.jar",
                     war.getManifest().getMainAttributes().getValue("Class-Path"));
+        }
+    }
+  
+    void testDisableApplicationXmlWithoutClean() throws Exception {
+        String projectName = "project-605";
+        File project = executeMojo(projectName, true, false);
+        Path pom = project.toPath().resolve("pom.xml");
+        String originalPom = new String(Files.readAllBytes(pom), StandardCharsets.UTF_8);
+        Files.write(
+                pom,
+                originalPom
+                        .replace(
+                                "<generateApplicationXml>true</generateApplicationXml>",
+                                "<generateApplicationXml>false</generateApplicationXml>")
+                        .getBytes(StandardCharsets.UTF_8));
+        executeMojo(project, true, false);
+        try (JarFile ear = new JarFile(getEarArchive(project, projectName))) {
+            assertNull(ear.getJarEntry("META-INF/application.xml"));
         }
     }
 
