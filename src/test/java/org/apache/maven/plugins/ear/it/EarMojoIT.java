@@ -47,6 +47,33 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class EarMojoIT extends AbstractEarPluginIT {
 
     @Test
+    void testDisableApplicationXmlWithoutClean() throws Exception {
+        String projectName = "project-605";
+        File project = executeMojo(projectName, true, false);
+        Path pom = project.toPath().resolve("pom.xml");
+        String originalPom = new String(Files.readAllBytes(pom), StandardCharsets.UTF_8);
+        Files.write(
+                pom,
+                originalPom
+                        .replace(
+                                "<generateApplicationXml>true</generateApplicationXml>",
+                                "<generateApplicationXml>false</generateApplicationXml>")
+                        .getBytes(StandardCharsets.UTF_8));
+        executeMojo(project, true, false);
+        try (JarFile ear = new JarFile(getEarArchive(project, projectName))) {
+            assertNull(ear.getJarEntry("META-INF/application.xml"));
+        }
+    }
+
+    /**
+     * Builds an EAR with a single EJB and no configuration.
+     */
+    @Test
+    void testProject001() throws Exception {
+        doTestProject("project-001", new String[] {"eartest-ejb-sample-one-1.0.jar"});
+    }
+
+    @Test
     void testDisableSkinnyWarsWithoutClean() throws Exception {
         String projectName = "project-604";
         File project = executeMojo(projectName, true, false);
@@ -63,14 +90,6 @@ class EarMojoIT extends AbstractEarPluginIT {
                         new JarInputStream(ear.getInputStream(ear.getJarEntry("eartest-war-sample-one-1.0.war")))) {
             assertNull(war.getManifest().getMainAttributes().getValue("Class-Path"));
         }
-    }
-
-    /**
-     * Builds an EAR with a single EJB and no configuration.
-     */
-    @Test
-    void testProject001() throws Exception {
-        doTestProject("project-001", new String[] {"eartest-ejb-sample-one-1.0.jar"});
     }
 
     /**
