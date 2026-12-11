@@ -29,9 +29,9 @@ under the License.
 
   <dependencies>
     <dependency>
-      <groupId>commons-lang</groupId>
-      <artifactId>commons-lang</artifactId>
-      <version>2.6</version>
+      <groupId>eartest</groupId>
+      <artifactId>lang-sample-one</artifactId>
+      <version>1.0</version>
     </dependency>
     <dependency>
       <groupId>eartest</groupId>

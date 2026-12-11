@@ -65,6 +65,7 @@ public class JarModule extends AbstractEarModule {
     /**
      * {@inheritDoc}
      */
+    @Override
     public void appendModule(XMLWriter writer, String version, Boolean generateId) {
         // Generates an entry in the application.xml only if
         // includeInApplicationXml is set
@@ -83,9 +84,14 @@ public class JarModule extends AbstractEarModule {
     /**
      * {@inheritDoc}
      */
+    @Override
     public void resolveArtifact(Set<Artifact> artifacts) throws EarPluginException, MojoFailureException {
         // Let's resolve the artifact
         super.resolveArtifact(artifacts);
+
+        if (earExecutionContext == null) {
+            throw new MojoFailureException("EAR execution context not initialized for module " + this);
+        }
 
         // If the defaultLibBundleDir is set and no bundle dir is
         // set, set the default as bundle dir
@@ -101,6 +107,7 @@ public class JarModule extends AbstractEarModule {
     /**
      * {@inheritDoc}
      */
+    @Override
     public boolean changeManifestClasspath() {
         return false;
     }
