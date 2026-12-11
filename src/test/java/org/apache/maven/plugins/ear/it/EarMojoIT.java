@@ -30,6 +30,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Properties;
 import java.util.jar.JarFile;
+import java.util.jar.JarInputStream;
 import java.util.jar.Manifest;
 
 import org.codehaus.plexus.util.FileUtils;
@@ -57,8 +58,8 @@ class EarMojoIT extends AbstractEarPluginIT {
                         .getBytes(StandardCharsets.UTF_8));
         executeMojo(project, true, false);
         try (JarFile ear = new JarFile(getEarArchive(project, projectName));
-                java.util.jar.JarInputStream war = new java.util.jar.JarInputStream(
-                        ear.getInputStream(ear.getJarEntry("eartest-war-sample-one-1.0.war")))) {
+                JarInputStream war =
+                        new JarInputStream(ear.getInputStream(ear.getJarEntry("eartest-war-sample-one-1.0.war")))) {
             org.junit.jupiter.api.Assertions.assertNull(
                     war.getManifest().getMainAttributes().getValue("Class-Path"));
         }
