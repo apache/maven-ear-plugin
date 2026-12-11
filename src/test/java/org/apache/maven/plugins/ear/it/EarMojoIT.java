@@ -30,6 +30,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Properties;
 import java.util.jar.JarFile;
+import java.util.jar.JarInputStream;
 import java.util.jar.Manifest;
 
 import org.codehaus.plexus.util.FileUtils;
@@ -49,7 +50,7 @@ class EarMojoIT extends AbstractEarPluginIT {
         String projectName = "project-603";
         File project = executeMojo(projectName, true, false);
         try (JarFile ear = new JarFile(getEarArchive(project, projectName));
-                java.util.jar.JarInputStream war = new java.util.jar.JarInputStream(
+                JarInputStream war = new JarInputStream(
                         ear.getInputStream(ear.getJarEntry("apps/eartest-war-sample-one-1.0.war")))) {
             assertEquals(
                     "../shared/eartest-jar-sample-one-1.0.jar",
