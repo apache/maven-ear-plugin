@@ -443,7 +443,11 @@ public class EarMojo extends AbstractEarMojo {
                     if (destinationFile.isDirectory()) {
                         FileUtils.deleteDirectory(destinationFile);
                     }
-                    if (!destinationFile.exists() || sourceFile.lastModified() > destinationFile.lastModified()) {
+                    boolean rewriteManifest = module.changeManifestClasspath() && shouldRewriteManifest(module);
+                    if (!destinationFile.exists()
+                            || rewriteManifest
+                            || sourceFile.lastModified() > destinationFile.lastModified()
+                            || !FileUtils.contentEquals(sourceFile, destinationFile)) {
                         getLog().debug("Copying artifact [" + module + "] to [" + module.getUri() + "]");
                         createParentIfNecessary(destinationFile);
                         Files.copy(
@@ -451,7 +455,7 @@ public class EarMojo extends AbstractEarMojo {
                                 destinationFile.toPath(),
                                 LinkOption.NOFOLLOW_LINKS,
                                 StandardCopyOption.REPLACE_EXISTING);
-                        if (module.changeManifestClasspath()) {
+                        if (rewriteManifest) {
                             changeManifestClasspath(module, destinationFile, javaEEVersion, outdatedResources);
                         }
                     } else {
@@ -689,11 +693,15 @@ public class EarMojo extends AbstractEarMojo {
         return filterWrappers;
     }
 
+    private boolean shouldRewriteManifest(EarModule module) {
+        return module.getLibDir() == null || skinnyModules || (skinnyWars && module instanceof WebModule);
+    }
+
     private void changeManifestClasspath(
             EarModule module, File original, JavaEEVersion javaEEVersion, Collection<String> outdatedResources)
             throws MojoFailureException {
         final String moduleLibDir = module.getLibDir();
-        if (!((moduleLibDir == null) || skinnyModules || (skinnyWars && module instanceof WebModule))) {
+        if (!shouldRewriteManifest(module)) {
             return;
         }
 
