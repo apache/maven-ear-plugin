@@ -1533,4 +1533,28 @@ class EarMojoIT extends AbstractEarPluginIT {
         expected.put("eartest:sar-sample-one:sar", "sar-sample-one.sar");
         assertEquals(expected, new HashMap<>(map));
     }
+
+    @Test
+    void testSwitchBetweenPackedAndUnpackedWar() throws Exception {
+        String projectName = "project-602";
+        File project = executeMojo(projectName, true, false);
+        Path pom = project.toPath().resolve("pom.xml");
+        String originalPom = new String(Files.readAllBytes(pom), StandardCharsets.UTF_8);
+        Files.write(
+                pom,
+                originalPom
+                        .replace("<unpackTypes>war</unpackTypes>", "<unpackTypes></unpackTypes>")
+                        .getBytes(StandardCharsets.UTF_8));
+        executeMojo(project, true, false);
+        String war = "eartest-war-sample-one-1.0.war";
+        try (JarFile ear = new JarFile(getEarArchive(project, projectName))) {
+            assertTrue(ear.getJarEntry(war) != null && !ear.getJarEntry(war).isDirectory(), "Expected a packed WAR");
+        }
+
+        Files.write(pom, originalPom.getBytes(StandardCharsets.UTF_8));
+        executeMojo(project, true, false);
+        try (JarFile ear = new JarFile(getEarArchive(project, projectName))) {
+            assertTrue(ear.getJarEntry(war + "/index.jsp") != null, "Expected an exploded WAR");
+        }
+    }
 }

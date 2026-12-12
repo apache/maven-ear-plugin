@@ -425,6 +425,9 @@ public class EarMojo extends AbstractEarMojo {
                                 && (module.shouldUnpack() == null || module.shouldUnpack()))
                         || (module.shouldUnpack() != null && module.shouldUnpack())) {
                     getLog().debug("Copying artifact [" + module + "] to [" + module.getUri() + "] (unpacked)");
+                    if (destinationFile.isFile()) {
+                        Files.delete(destinationFile.toPath());
+                    }
                     // Make sure that the destination is a directory to avoid plexus nasty stuff :)
                     if (!destinationFile.isDirectory() && !destinationFile.mkdirs()) {
                         throw new MojoExecutionException("Error creating " + destinationFile);
@@ -435,10 +438,14 @@ public class EarMojo extends AbstractEarMojo {
                         changeManifestClasspath(module, destinationFile, javaEEVersion, outdatedResources);
                     }
                 } else {
+                    if (destinationFile.isDirectory()) {
+                        FileUtils.deleteDirectory(destinationFile);
+                    }
                     boolean rewriteManifest = module.changeManifestClasspath() && shouldRewriteManifest(module);
-                    if (rewriteManifest
+                    if (!destinationFile.exists()
+                            || rewriteManifest
                             || sourceFile.lastModified() > destinationFile.lastModified()
-                            || (destinationFile.isFile() && !FileUtils.contentEquals(sourceFile, destinationFile))) {
+                            || !FileUtils.contentEquals(sourceFile, destinationFile)) {
                         getLog().debug("Copying artifact [" + module + "] to [" + module.getUri() + "]");
                         createParentIfNecessary(destinationFile);
                         Files.copy(
