@@ -95,12 +95,12 @@ void assertJar( String fileName, String[] includedEntries, String[] excludedEntr
 String[] includedEntries = [
     "WEB-INF/web.xml",
     "META-INF/MANIFEST.MF",
-    "WEB-INF/lib/commons-lang-2.6.jar"
+    "WEB-INF/lib/lang-sample-one-1.0.jar"
 ];
 
 String[] excludedEntries = [];
 
-String[] expectedClassPathElements = [ "commons-lang-2.6.jar" ];
+String[] expectedClassPathElements = [ "lang-sample-one-1.0.jar" ];
 
 assertJar( "war-module1/target/war-module1-1.0.war", includedEntries, excludedEntries, true,
     expectedClassPathElements );
@@ -114,7 +114,7 @@ String[] warModule3IncludedEntries = [
 ];
 
 String[] warModuleExcludedEntries = [
-    "WEB-INF/lib/commons-lang-2.6.jar",
+    "WEB-INF/lib/lang-sample-one-1.0.jar",
     "WEB-INF/lib/commons-collections4-4.2.jar"
 ];
 
@@ -126,7 +126,7 @@ assertJar( "war-module3/target/war-module3-1.0.war", warModule3IncludedEntries, 
 String earBaseDir = "ear-module/target/ear-module-1.0/";
 String earLibDir = earBaseDir + "lib/";
 
-assertJar( earLibDir + "commons-lang-commons-lang-2.6.jar", null, null, false, null );
+assertJar( earLibDir + "eartest-lang-sample-one-1.0.jar", null, null, false, null );
 
 assertJar( earLibDir + "org.apache.commons-commons-collections4-4.2.jar", null, null, false, null );
 
@@ -135,7 +135,7 @@ includedEntries = [
     "META-INF/MANIFEST.MF"
 ];
 
-String[] warModule1ExpectedClassPathElements = [ "lib/commons-lang-commons-lang-2.6.jar" ];
+String[] warModule1ExpectedClassPathElements = [ "lib/eartest-lang-sample-one-1.0.jar" ];
 
 assertJar( earBaseDir + "org.apache.maven.its.ear.skinnywars-war-module1-1.0.war", includedEntries,
     warModuleExcludedEntries, true, warModule1ExpectedClassPathElements );

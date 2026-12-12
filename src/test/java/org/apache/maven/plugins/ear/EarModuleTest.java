@@ -19,18 +19,27 @@
 package org.apache.maven.plugins.ear;
 
 import java.lang.reflect.Proxy;
+import java.util.Collections;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReference;
 
 import org.apache.maven.artifact.Artifact;
+import org.apache.maven.artifact.DefaultArtifact;
 import org.apache.maven.artifact.handler.DefaultArtifactHandler;
+import org.apache.maven.plugin.MojoFailureException;
 import org.apache.maven.plugin.logging.Log;
+import org.apache.maven.plugins.ear.stub.ArtifactHandlerTestStub;
 import org.apache.maven.plugins.ear.util.ArtifactTypeMappingService;
 import org.apache.maven.project.MavenProject;
+import org.codehaus.plexus.component.configurator.converters.composite.ObjectWithFieldsConverter;
+import org.codehaus.plexus.component.configurator.converters.lookup.DefaultConverterLookup;
+import org.codehaus.plexus.component.configurator.expression.DefaultExpressionEvaluator;
+import org.codehaus.plexus.configuration.DefaultPlexusConfiguration;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
@@ -39,6 +48,23 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * @author <a href="snicoll@apache.org">Stephane Nicoll</a>
  */
 class EarModuleTest {
+
+    private static class ContextDependentTypeModule extends AbstractEarModule {
+        ContextDependentTypeModule() {
+            this.type = "jar";
+        }
+
+        @Override
+        public String getType() {
+            if (earExecutionContext == null) {
+                throw new IllegalStateException("Execution context is required to resolve the module type");
+            }
+            return super.getType();
+        }
+
+        @Override
+        public void appendModule(org.codehaus.plexus.util.xml.XMLWriter writer, String version, Boolean generateId) {}
+    }
 
     @Test
     void testCleanArchivePath() {
@@ -49,6 +75,51 @@ class EarModuleTest {
         assertEquals("", AbstractEarModule.cleanArchivePath("/"));
         assertEquals("", AbstractEarModule.cleanArchivePath(""));
         assertNull(AbstractEarModule.cleanArchivePath(null));
+    }
+
+    @Test
+    void testResolveArtifactRequiresExecutionContext() {
+        DefaultArtifact artifact = new DefaultArtifact(
+                "groupId", "artifactId", "1.0", "compile", "jar", null, new ArtifactHandlerTestStub("jar"));
+        JarModule module = new JarModule(artifact, null, false);
+
+        MojoFailureException exception =
+                assertThrows(MojoFailureException.class, () -> module.resolveArtifact(Collections.emptySet()));
+
+        assertTrue(exception.getMessage().contains("EAR execution context not initialized"));
+        assertTrue(exception.getMessage().contains("jar:groupId:artifactId"));
+    }
+
+    @Test
+    void testResolveArtifactReportsUninitializedContextBeforeReadingContextDependentType() throws Exception {
+        ContextDependentTypeModule module = new ContextDependentTypeModule();
+        DefaultPlexusConfiguration configuration = new DefaultPlexusConfiguration("module");
+        configuration.addChild("groupId", "groupId");
+        configuration.addChild("artifactId", "artifactId");
+        new ObjectWithFieldsConverter()
+                .processConfiguration(
+                        new DefaultConverterLookup(),
+                        module,
+                        getClass().getClassLoader(),
+                        configuration,
+                        new DefaultExpressionEvaluator());
+
+        MojoFailureException exception =
+                assertThrows(MojoFailureException.class, () -> module.resolveArtifact(Collections.emptySet()));
+
+        assertTrue(exception.getMessage().contains("EAR execution context not initialized"));
+        assertTrue(exception.getMessage().contains("jar:groupId:artifactId"));
+    }
+
+    @Test
+    void testResolveArtifactReportsMissingCoordinatesWithoutReadingContextDependentType() {
+        ContextDependentTypeModule module = new ContextDependentTypeModule();
+
+        MojoFailureException exception =
+                assertThrows(MojoFailureException.class, () -> module.resolveArtifact(Collections.emptySet()));
+
+        assertTrue(exception.getMessage().contains("Could not resolve artifact"));
+        assertTrue(exception.getMessage().contains("null:null:jar"));
     }
 
     @Test
@@ -77,13 +148,13 @@ class EarModuleTest {
                             return null;
                     }
                 });
-        AtomicInteger warnings = new AtomicInteger();
-        AtomicReference<String> warningMessage = new AtomicReference<>();
+        AtomicInteger debugMessages = new AtomicInteger();
+        AtomicReference<String> debugMessage = new AtomicReference<>();
         Log log = (Log) Proxy.newProxyInstance(
                 Log.class.getClassLoader(), new Class<?>[] {Log.class}, (proxy, method, args) -> {
-                    if ("warn".equals(method.getName())) {
-                        warnings.incrementAndGet();
-                        warningMessage.set(args[0].toString());
+                    if ("debug".equals(method.getName())) {
+                        debugMessages.incrementAndGet();
+                        debugMessage.set(args[0].toString());
                     }
                     if (method.getReturnType() == boolean.class) {
                         return false;
@@ -102,15 +173,15 @@ class EarModuleTest {
         EjbModule module = new EjbModule(artifact) {
             @Override
             public String toString() {
-                throw new IllegalStateException("module formatting should not be needed for a warning");
+                throw new IllegalStateException("module formatting should not be needed for a debug message");
             }
         };
         module.setEarExecutionContext(context);
 
         assertNull(module.getBundleFileName());
         assertNull(module.getBundleFileName());
-        assertEquals(1, warnings.get());
-        assertTrue(warningMessage.get().contains("mapping [@{artifactId}@]"));
-        assertTrue(warningMessage.get().contains("ejb:org.example:example"));
+        assertEquals(1, debugMessages.get());
+        assertTrue(debugMessage.get().contains("mapping [@{artifactId}@]"));
+        assertTrue(debugMessage.get().contains("ejb:org.example:example"));
     }
 }
