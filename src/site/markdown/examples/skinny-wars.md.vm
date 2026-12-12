@@ -27,13 +27,13 @@ under the License.
 
 # Creating Skinny WARs
 
-In a typical J2EE environment, a WAR is packaged within an EAR for deployment. The WAR can contain all its dependent JARs in `WEB-INF/lib` but then the EAR can quickly grow very large if there are multiple WARs, due to the presence of duplicate JARs. Instead the J2EE specification allows WARs to reference external JARs packaged within the EAR via the `Class-Path` setting in their `MANIFEST.MF`.
+In a typical Java EE environment, a WAR is packaged within an EAR for deployment. The WAR can contain all its dependent JARs in `WEB-INF/lib` so the EAR can quickly grow very large if there are multiple WARs, due to the presence of duplicate JARs. Instead, the Java EE specification allows WARs to reference external JARs packaged within the EAR via the `Class-Path` setting in their `MANIFEST.MF`.
 
-Starting with version 2.7 Maven EAR Plugin has basic support for this mode of operation.
+Starting with version 2.7, the Maven EAR Plugin has basic support for this mode of operation.
 
-First we need to change the EAR project's `pom.xml` to package those JARs in the EAR, using the `skinnyWars` parameter.
+First change the EAR project's `pom.xml` to package those JARs in the EAR, using the `skinnyWars` parameter.
 
-**Note:** In this example we package all JARs into a `lib/` directory within the EAR. This is just to distinguish between J2EE modules (which will be packaged in the root of the EAR) and Java libraries (which are packaged in `lib/`).
+**Note:** In this example, we package all JARs into a `lib/` directory within the EAR. This is just to distinguish between Java EE modules (which will be packaged in the root of the EAR) and Java libraries (which are packaged in `lib/`).
 
 ```xml
 <project>
@@ -54,7 +54,7 @@ First we need to change the EAR project's `pom.xml` to package those JARs in the
 </project>
 ```
 
-Now the painful part. Your EAR project's `pom.xml` needs to list every dependency that you want to share through the EAR.
+Now the painful part. The EAR project's `pom.xml` needs to list every dependency that you want to share through the EAR.
 
 ```xml
 <project>
@@ -83,7 +83,7 @@ Now the painful part. Your EAR project's `pom.xml` needs to list every dependenc
 </project>
 ```
 
-Your EAR will contain something like this:
+The EAR will contain something like this:
 
 ```text
  .
@@ -97,4 +97,4 @@ Your EAR will contain something like this:
 
 If you look inside the copies of `war1-1.0.0.war` and `war2-1.0.0.war`, that are packaged within the EAR, you will see that they no longer contain the file `WEB-INF/lib/shared-jar-1.0.0.jar`.
 
-Also, if you inspect the `MANIFEST.MF` of the WARs you will notice that the `Class-Path` entry has been modified and now has a reference to `lib/shared-jar-1.0.0.jar`.
+Also, if you inspect the `MANIFEST.MF` of the WARs, you will notice that the `Class-Path` entry has been modified and now has a reference to `lib/shared-jar-1.0.0.jar`.

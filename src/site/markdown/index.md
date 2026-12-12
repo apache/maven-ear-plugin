@@ -70,7 +70,7 @@ Starting with version 3.0.0 the usage of **fileNameMapping** has been removed. I
 
 EAR Plugin has two goals:
 
-- [ear:ear](./ear-mojo.html) generates J2EE Enterprise Archive (EAR) files.
+- [ear:ear](./ear-mojo.html) generates Java EE / Jakarta EE Enterprise Archive (EAR) files.
 - [ear:generate-application-xml](./generate-application-xml-mojo.html) generates the deployment descriptor file(s).
 ## Usage
 

@@ -23,7 +23,7 @@ limitations under the License.
 
 # EAR Plugin Tests
 
-This page lists the EAR Plugin integration tests. Each tests is built on top of a sample project available in the [git repository](https://gitbox.apache.org/repos/asf?p=maven-ear-plugin.git;a=tree;f=src/test/resources/projects). This structure provides lots of concrete use cases for beginners.
+This page lists the EAR Plugin integration tests. Each test is built on top of a sample project available in the [git repository](https://gitbox.apache.org/repos/asf?p=maven-ear-plugin.git;a=tree;f=src/test/resources/projects). This structure provides lots of concrete use cases for beginners.
 
 - project-001: builds an EAR with a single EJB and no configuration.
 - project-002: builds an EAR with a customized artifact location and a customized artifact name
@@ -50,7 +50,7 @@ This page lists the EAR Plugin integration tests. Each tests is built on top of 
 - project-023: builds an EAR and make sure that a single classified dependency is detected without specifying the classifier
 - project-024: builds an EAR and make sure that a single classified dependency is detected when specifying the classifier
 - project-025: builds an EAR and make sure that a classified dependency with multiple candidates is detected when specifying the classifier
-- project-026: builds an EAR and make sure that the build fails if a unclassified module configuration with multiple candidates is specified
+- project-026: builds an EAR and make sure that the build fails if an unclassified module configuration with multiple candidates is specified
 - project-027: builds an EAR and make sure that provided dependencies are not included in the EAR
 - project-028: builds an EAR and make sure that test dependencies are not included in the EAR
 - project-029: builds an EAR and make sure that system dependencies are not included in the EAR
@@ -105,4 +105,4 @@ This page lists the EAR Plugin integration tests. Each tests is built on top of 
 - project-078: builds an EAR with the no version for ejb file name mapping
 - project-079: builds an EAR with the 'default' library directory mode. Uses the value of the defaultLibBundleDir
 - project-080: builds an EAR with the 'empty' library directory mode. Generate an empty library-directory element
-- project-081: builds an EAR with the 'none' library directory mode. Does not generate an library-directory element
+- project-081: builds an EAR with the 'none' library directory mode. Does not generate a library-directory element
