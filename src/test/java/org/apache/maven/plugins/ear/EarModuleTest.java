@@ -18,11 +18,19 @@
  */
 package org.apache.maven.plugins.ear;
 
+import java.lang.reflect.Proxy;
 import java.util.Collections;
+import java.util.concurrent.atomic.AtomicInteger;
+import java.util.concurrent.atomic.AtomicReference;
 
+import org.apache.maven.artifact.Artifact;
 import org.apache.maven.artifact.DefaultArtifact;
+import org.apache.maven.artifact.handler.DefaultArtifactHandler;
 import org.apache.maven.plugin.MojoFailureException;
+import org.apache.maven.plugin.logging.Log;
 import org.apache.maven.plugins.ear.stub.ArtifactHandlerTestStub;
+import org.apache.maven.plugins.ear.util.ArtifactTypeMappingService;
+import org.apache.maven.project.MavenProject;
 import org.codehaus.plexus.component.configurator.converters.composite.ObjectWithFieldsConverter;
 import org.codehaus.plexus.component.configurator.converters.lookup.DefaultConverterLookup;
 import org.codehaus.plexus.component.configurator.expression.DefaultExpressionEvaluator;
@@ -112,5 +120,68 @@ class EarModuleTest {
 
         assertTrue(exception.getMessage().contains("Could not resolve artifact"));
         assertTrue(exception.getMessage().contains("null:null:jar"));
+    }
+
+    @Test
+    void testRecursiveMappingFailureDoesNotFormatModuleOrLogRepeatedly() {
+        AtomicInteger artifactIdCalls = new AtomicInteger();
+        Artifact artifact = (Artifact) Proxy.newProxyInstance(
+                Artifact.class.getClassLoader(), new Class<?>[] {Artifact.class}, (proxy, method, args) -> {
+                    switch (method.getName()) {
+                        case "getGroupId":
+                            return "org.example";
+                        case "getArtifactId":
+                            return artifactIdCalls.incrementAndGet() == 1 ? "example" : "@{artifactId}@";
+                        case "getType":
+                            return "ejb";
+                        case "getClassifier":
+                            return null;
+                        case "getArtifactHandler":
+                            return new DefaultArtifactHandler("ejb");
+                        case "toString":
+                            return "example artifact";
+                        case "hashCode":
+                            return System.identityHashCode(proxy);
+                        case "equals":
+                            return proxy == args[0];
+                        default:
+                            return null;
+                    }
+                });
+        AtomicInteger debugMessages = new AtomicInteger();
+        AtomicReference<String> debugMessage = new AtomicReference<>();
+        Log log = (Log) Proxy.newProxyInstance(
+                Log.class.getClassLoader(), new Class<?>[] {Log.class}, (proxy, method, args) -> {
+                    if ("debug".equals(method.getName())) {
+                        debugMessages.incrementAndGet();
+                        debugMessage.set(args[0].toString());
+                    }
+                    if (method.getReturnType() == boolean.class) {
+                        return false;
+                    }
+                    if (method.getReturnType() == int.class) {
+                        return 0;
+                    }
+                    if ("toString".equals(method.getName())) {
+                        return "recording log";
+                    }
+                    return null;
+                });
+        EarExecutionContext context = new EarExecutionContext(
+                new MavenProject(), "main", null, null, "@{artifactId}@", new ArtifactTypeMappingService());
+        context.setLog(log);
+        EjbModule module = new EjbModule(artifact) {
+            @Override
+            public String toString() {
+                throw new IllegalStateException("module formatting should not be needed for a debug message");
+            }
+        };
+        module.setEarExecutionContext(context);
+
+        assertNull(module.getBundleFileName());
+        assertNull(module.getBundleFileName());
+        assertEquals(1, debugMessages.get());
+        assertTrue(debugMessage.get().contains("mapping [@{artifactId}@]"));
+        assertTrue(debugMessage.get().contains("ejb:org.example:example"));
     }
 }
