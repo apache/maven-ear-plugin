@@ -332,50 +332,49 @@ public abstract class AbstractEarMojo extends AbstractMojo {
             return null;
         }
 
-        final PlexusConfiguration versionEl = jboss.getChild(JbossConfiguration.VERSION);
-        String childVersion = versionEl == null ? null : versionEl.getValue();
+        PlexusConfiguration versionElement = jboss.getChild(JbossConfiguration.VERSION);
+        String childVersion = versionElement == null ? null : versionElement.getValue();
         if (childVersion == null) {
             if (log != null) {
                 log.debug("JBoss version not set, using JBoss 4 by default");
             }
             childVersion = JbossConfiguration.VERSION_4;
         }
-        final PlexusConfiguration securityDomainEl = jboss.getChild(JbossConfiguration.SECURITY_DOMAIN);
-        final String securityDomain = securityDomainEl == null ? null : securityDomainEl.getValue();
-        final PlexusConfiguration unauthenticatedPrincipalEl =
+        PlexusConfiguration securityDomainElement = jboss.getChild(JbossConfiguration.SECURITY_DOMAIN);
+        String securityDomain = securityDomainElement == null ? null : securityDomainElement.getValue();
+        PlexusConfiguration unauthenticatedPrincipalElement =
                 jboss.getChild(JbossConfiguration.UNAUHTHENTICTED_PRINCIPAL);
-        final String unauthenticatedPrincipal =
-                unauthenticatedPrincipalEl == null ? null : unauthenticatedPrincipalEl.getValue();
+        String unauthenticatedPrincipal =
+                unauthenticatedPrincipalElement == null ? null : unauthenticatedPrincipalElement.getValue();
 
-        final PlexusConfiguration loaderRepositoryEl = jboss.getChild(JbossConfiguration.LOADER_REPOSITORY);
-        final String loaderRepository = loaderRepositoryEl == null ? null : loaderRepositoryEl.getValue();
-        final String loaderRepositoryClass = loaderRepositoryEl == null
+        PlexusConfiguration loaderRepositoryElement = jboss.getChild(JbossConfiguration.LOADER_REPOSITORY);
+        String loaderRepository = loaderRepositoryElement == null ? null : loaderRepositoryElement.getValue();
+        String loaderRepositoryClass = loaderRepositoryElement == null
                 ? null
-                : loaderRepositoryEl.getAttribute(JbossConfiguration.LOADER_REPOSITORY_CLASS_ATTRIBUTE);
-        final PlexusConfiguration loaderRepositoryConfigEl =
-                jboss.getChild(JbossConfiguration.LOADER_REPOSITORY_CONFIG);
-        final String loaderRepositoryConfig =
-                loaderRepositoryConfigEl == null ? null : loaderRepositoryConfigEl.getValue();
-        final String configParserClass = loaderRepositoryConfigEl == null
+                : loaderRepositoryElement.getAttribute(JbossConfiguration.LOADER_REPOSITORY_CLASS_ATTRIBUTE);
+        PlexusConfiguration loaderRepositoryConfigElement = jboss.getChild(JbossConfiguration.LOADER_REPOSITORY_CONFIG);
+        String loaderRepositoryConfig =
+                loaderRepositoryConfigElement == null ? null : loaderRepositoryConfigElement.getValue();
+        String configParserClass = loaderRepositoryConfigElement == null
                 ? null
-                : loaderRepositoryConfigEl.getAttribute(JbossConfiguration.CONFIG_PARSER_CLASS_ATTRIBUTE);
+                : loaderRepositoryConfigElement.getAttribute(JbossConfiguration.CONFIG_PARSER_CLASS_ATTRIBUTE);
 
-        final PlexusConfiguration jmxNameEl = jboss.getChild(JbossConfiguration.JMX_NAME);
-        final String jmxName = jmxNameEl == null ? null : jmxNameEl.getValue();
-        final PlexusConfiguration moduleOrderEl = jboss.getChild(JbossConfiguration.MODULE_ORDER);
-        final String moduleOrder = moduleOrderEl == null ? null : moduleOrderEl.getValue();
+        PlexusConfiguration jmxNameElement = jboss.getChild(JbossConfiguration.JMX_NAME);
+        String jmxName = jmxNameElement == null ? null : jmxNameElement.getValue();
+        PlexusConfiguration moduleOrderElement = jboss.getChild(JbossConfiguration.MODULE_ORDER);
+        String moduleOrder = moduleOrderElement == null ? null : moduleOrderElement.getValue();
 
-        final List<String> dataSources = new ArrayList<>();
-        final PlexusConfiguration dataSourcesEl = jboss.getChild(JbossConfiguration.DATASOURCES);
-        if (dataSourcesEl != null) {
+        List<String> dataSources = new ArrayList<>();
+        PlexusConfiguration dataSourcesElement = jboss.getChild(JbossConfiguration.DATASOURCES);
+        if (dataSourcesElement != null) {
 
-            final PlexusConfiguration[] dataSourcesConfig = dataSourcesEl.getChildren(JbossConfiguration.DATASOURCE);
+            PlexusConfiguration[] dataSourcesConfig = dataSourcesElement.getChildren(JbossConfiguration.DATASOURCE);
             for (PlexusConfiguration dataSourceConfig : dataSourcesConfig) {
                 dataSources.add(dataSourceConfig.getValue());
             }
         }
-        final PlexusConfiguration libraryDirectoryEl = jboss.getChild(JbossConfiguration.LIBRARY_DIRECTORY);
-        final String libraryDirectory = libraryDirectoryEl == null ? null : libraryDirectoryEl.getValue();
+        PlexusConfiguration libraryDirectoryElement = jboss.getChild(JbossConfiguration.LIBRARY_DIRECTORY);
+        String libraryDirectory = libraryDirectoryElement == null ? null : libraryDirectoryElement.getValue();
         return new JbossConfiguration(
                 childVersion,
                 securityDomain,
