@@ -911,21 +911,21 @@ public class EarMojo extends AbstractEarMojo {
     }
 
     static Path relativePathFromWorkDirectory(Path workDirectory, Path destination) {
-        Path relativeDestFile;
+        Path normalizedDestination = destination.normalize();
         try {
-            relativeDestFile = workDirectory.relativize(destination.normalize());
+            return workDirectory.relativize(normalizedDestination);
         } catch (ProviderMismatchException e) {
-            relativeDestFile = destination.normalize();
-            if (relativeDestFile.isAbsolute() && relativeDestFile.getRoot() != null) {
-                relativeDestFile = relativeDestFile.getRoot().relativize(relativeDestFile);
+            Path providerRelativeDestination = normalizedDestination;
+            if (providerRelativeDestination.isAbsolute() && providerRelativeDestination.getRoot() != null) {
+                providerRelativeDestination =
+                        providerRelativeDestination.getRoot().relativize(providerRelativeDestination);
             }
-            Path localRelativePath = workDirectory.getFileSystem().getPath("");
-            for (Path component : relativeDestFile) {
-                localRelativePath = localRelativePath.resolve(component.toString());
+            Path localRelativeDestination = workDirectory.getFileSystem().getPath("");
+            for (Path component : providerRelativeDestination) {
+                localRelativeDestination = localRelativeDestination.resolve(component.toString());
             }
-            relativeDestFile = localRelativePath;
+            return localRelativeDestination;
         }
-        return relativeDestFile;
     }
 
     /**
