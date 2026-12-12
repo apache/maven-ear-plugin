@@ -47,6 +47,18 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class EarMojoIT extends AbstractEarPluginIT {
 
     @Test
+    void testNestedSkinnyWarClassPath() throws Exception {
+        String projectName = "project-603";
+        File project = executeMojo(projectName, true, false);
+        try (JarFile ear = new JarFile(getEarArchive(project, projectName));
+                JarInputStream war = new JarInputStream(
+                        ear.getInputStream(ear.getJarEntry("apps/eartest-war-sample-one-1.0.war")))) {
+            assertEquals(
+                    "../shared/eartest-jar-sample-one-1.0.jar",
+                    war.getManifest().getMainAttributes().getValue("Class-Path"));
+        }
+    }
+
     void testDisableApplicationXmlWithoutClean() throws Exception {
         String projectName = "project-605";
         File project = executeMojo(projectName, true, false);

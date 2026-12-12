@@ -819,15 +819,19 @@ public class EarMojo extends AbstractEarMojo {
                 if (module.equals(otherModule)) {
                     continue;
                 }
-                final int moduleClassPathIndex = findModuleInClassPathElements(classPathElements, otherModule);
+                String relativeUri = relativeModuleUri(module, otherModule);
+                int moduleClassPathIndex = classPathElements.indexOf(relativeUri);
+                if (moduleClassPathIndex == -1) {
+                    moduleClassPathIndex = findModuleInClassPathElements(classPathElements, otherModule);
+                }
                 if (moduleClassPathIndex != -1) {
                     if (otherModule.isClassPathItem()) {
-                        classPathElements.set(moduleClassPathIndex, otherModule.getUri());
+                        classPathElements.set(moduleClassPathIndex, relativeUri);
                     } else {
                         classPathElements.remove(moduleClassPathIndex);
                     }
                 } else if (otherModule.isClassPathItem() && classPathExtension) {
-                    classPathElements.add(otherModule.getUri());
+                    classPathElements.add(relativeUri);
                 }
             }
 
@@ -872,6 +876,14 @@ public class EarMojo extends AbstractEarMojo {
                 }
             }
         }
+    }
+
+    private static String relativeModuleUri(EarModule module, EarModule dependency) {
+        Path moduleDirectory = Paths.get(module.getUri()).normalize().getParent();
+        Path dependencyPath = Paths.get(dependency.getUri()).normalize();
+        return (moduleDirectory == null ? dependencyPath : moduleDirectory.relativize(dependencyPath))
+                .toString()
+                .replace(File.separatorChar, '/');
     }
 
     private static Manifest readManifest(Path manifestFile) throws IOException {
