@@ -585,7 +585,7 @@ public class EarMojo extends AbstractEarMojo {
      * @param classifier an optional classifier
      * @return the EAR file to generate
      */
-    private static File getEarFile(String basedir, String finalName, String classifier) {
+    static File getEarFile(String basedir, String finalName, String classifier) {
         if (classifier == null) {
             classifier = "";
         } else if (!classifier.startsWith("-")) {
@@ -910,15 +910,28 @@ public class EarMojo extends AbstractEarMojo {
     }
 
     private void removeFromOutdatedResources(Path destination, Collection<String> outdatedResources) {
-        Path relativeDestFile;
-        try {
-            relativeDestFile = getWorkDirectory().toPath().relativize(destination.normalize());
-        } catch (ProviderMismatchException e) {
-            relativeDestFile = destination.normalize();
-        }
+        Path relativeDestFile = relativePathFromWorkDirectory(getWorkDirectory().toPath(), destination);
 
         if (outdatedResources.remove(relativeDestFile.toString())) {
             getLog().debug("Remove from outdatedResources: " + relativeDestFile);
+        }
+    }
+
+    static Path relativePathFromWorkDirectory(Path workDirectory, Path destination) {
+        Path normalizedDestination = destination.normalize();
+        try {
+            return workDirectory.relativize(normalizedDestination);
+        } catch (ProviderMismatchException e) {
+            Path providerRelativeDestination = normalizedDestination;
+            if (providerRelativeDestination.isAbsolute() && providerRelativeDestination.getRoot() != null) {
+                providerRelativeDestination =
+                        providerRelativeDestination.getRoot().relativize(providerRelativeDestination);
+            }
+            Path localRelativeDestination = workDirectory.getFileSystem().getPath("");
+            for (Path component : providerRelativeDestination) {
+                localRelativeDestination = localRelativeDestination.resolve(component.toString());
+            }
+            return localRelativeDestination;
         }
     }
 
