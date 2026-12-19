@@ -53,7 +53,7 @@ These module names go into the `modules` parameter of the EAR Plugin. For exampl
         <configuration>
           <modules>
             <ejbModule>
-              <!-- property configurations goes here -->
+              <!-- property configurations go here -->
             </ejbModule>
           </modules>
         </configuration>
@@ -70,7 +70,7 @@ The following configuration options are available for EjbClientModule:
 - **groupId** - sets the groupId of the artifact you want to configure.
 - **artifactId** - sets the artifactId of the artifact you want to configure.
 - **type** - sets the type of the artifact you want to configure. Default is 'ejb-client'.
-- **classifier** - sets the classifier of the artifact you want to configure if multiple artifacts matches the groupId/artifactId/type. Use the mainArtifactId ('none' by default) to define the main artifact (e.g. the artifact without a classifier).
+- **classifier** - sets the classifier of the artifact you want to configure if multiple artifacts match the groupId/artifactId/type. Use the mainArtifactId ('none' by default) to define the main artifact (e.g. the artifact without a classifier).
 - **bundleDir** - sets the location of this artifact inside the ear archive. If not set, this artifact will be packaged in the root of the archive.
 - **bundleFileName** - sets the new name of this artifact inside the ear archive. If not set, the artifact's filename in the repository is used.
 - **excluded** - set to true to exclude this artifact from being packaged into the ear archive. Default is false.
@@ -95,7 +95,7 @@ The following configuration options are available for EjbModule:
 - **groupId** - sets the groupId of the artifact you want to configure.
 - **artifactId** - sets the artifactId of the artifact you want to configure.
 - **type** - sets the type of the artifact you want to configure. Default is 'ejb'.
-- **classifier** - sets the classifier of the artifact you want to configure if multiple artifacts matches the groupId/artifactId/type. Use the mainArtifactId ('none' by default) to define the main artifact (e.g. the artifact without a classifier).
+- **classifier** - sets the classifier of the artifact you want to configure if multiple artifacts match the groupId/artifactId/type. Use the mainArtifactId ('none' by default) to define the main artifact (e.g. the artifact without a classifier).
 - **bundleDir** - sets the location of this artifact inside the ear archive. If not set, this artifact will be packaged in the root of the archive.
 - **bundleFileName** - sets the new name of this artifact inside the ear archive. If not set, the artifact's filename in the repository is used.
 - **excluded** - set to true to exclude this artifact from being packaged into the ear archive. Default is false.
@@ -114,7 +114,7 @@ The following configuration options are available for JarModule:
 - **groupId** - sets the groupId of the artifact you want to configure.
 - **artifactId** - sets the artifactId of the artifact you want to configure.
 - **type** - sets the type of the artifact you want to configure. Default is 'jar'. Use 'test-jar' if the artifact of the module is test JAR.
-- **classifier** - sets the classifier of the artifact you want to configure if multiple artifacts matches the groupId/artifactId/type. Use the mainArtifactId ('none' by default) to define the main artifact (e.g. the artifact without a classifier).
+- **classifier** - sets the classifier of the artifact you want to configure if multiple artifacts match the groupId/artifactId/type. Use the mainArtifactId ('none' by default) to define the main artifact (e.g. the artifact without a classifier).
 - **bundleDir** - sets the location of this artifact inside the ear archive. If not set, this artifact will be packaged in the root of the archive.
 - **bundleFileName** - sets the new name of this artifact inside the ear archive. If not set, the artifact's filename in the repository is used.
 - **excluded** - set to true to exclude this artifact from being packaged into the ear archive. Default is false.
@@ -122,7 +122,7 @@ The following configuration options are available for JarModule:
 - **unpack** - set to true to unpack this artifact into the ear archive according to its uri. Default is false.
 - **altDeploymentDescriptor** - sets the alternative deployment descriptor for this module.
 - **moduleId** - sets the id of the module in the generated application.xml.
-- **includeInApplicationXml** - set to true to if you want to generate an entry of this module in `application.xml`. Default is false.
+- **includeInApplicationXml** - set to true if you want to generate an entry of this module in `application.xml`. Default is false.
 - **classPathItem** - defines if the module is an element of the `Class-Path` setting of `MANIFEST.MF` of other modules. Default is true.
 
     The module is removed from the `Class-Path` setting of `MANIFEST.MF` of another module if the `classPathItem` property is false and one of the following conditions is met:
@@ -154,7 +154,7 @@ The following configuration options are available for ParModule:
 - **groupId** - sets the groupId of the artifact you want to configure.
 - **artifactId** - sets the artifactId of the artifact you want to configure.
 - **type** - sets the type of the artifact you want to configure. Default is 'par'. If the artifact you want to configure is built with [JBoss Packaging Maven Plugin](https://github.com/mojohaus/jboss-packaging-maven-plugin) and has 'jboss-par' type, then that type should be specified explicitly.
-- **classifier** - sets the classifier of the artifact you want to configure if multiple artifacts matches the groupId/artifactId/type. Use the mainArtifactId ('none' by default) to define the main artifact (e.g. the artifact without a classifier).
+- **classifier** - sets the classifier of the artifact you want to configure if multiple artifacts match the groupId/artifactId/type. Use the mainArtifactId ('none' by default) to define the main artifact (e.g. the artifact without a classifier).
 - **bundleDir** - sets the location of this artifact inside the ear archive. If not set, this artifact will be packaged in the root of the archive.
 - **bundleFileName** - sets the new name of this artifact inside the ear archive. If not set, the artifact's filename in the repository is used.
 - **excluded** - set to true to exclude this artifact from being packaged into the ear archive. Default is false.
@@ -173,7 +173,7 @@ The following configuration options are available for RarModule:
 - **groupId** - sets the groupId of the artifact you want to configure.
 - **artifactId** - sets the artifactId of the artifact you want to configure.
 - **type** - sets the type of the artifact you want to configure. Default is 'rar'.
-- **classifier** - sets the classifier of the artifact you want to configure if multiple artifacts matches the groupId/artifactId/type. Use the mainArtifactId ('none' by default) to define the main artifact (e.g. the artifact without a classifier).
+- **classifier** - sets the classifier of the artifact you want to configure if multiple artifacts match the groupId/artifactId/type. Use the mainArtifactId ('none' by default) to define the main artifact (e.g. the artifact without a classifier).
 - **bundleDir** - sets the location of this artifact inside the ear archive. If not set, this artifact will be packaged in the root of the archive.
 - **bundleFileName** - sets the new name of this artifact inside the ear archive. If not set, the artifact's filename in the repository is used.
 - **excluded** - set to true to exclude this artifact from being packaged into the ear archive. Default is false.
@@ -192,7 +192,7 @@ The following configuration options are available for SarModule:
 - **groupId** - sets the groupId of the artifact you want to configure.
 - **artifactId** - sets the artifactId of the artifact you want to configure.
 - **type** - sets the type of the artifact you want to configure. Default is 'sar'. If the artifact you want to configure is built with [JBoss Packaging Maven Plugin](https://github.com/mojohaus/jboss-packaging-maven-plugin) and has 'jboss-sar' type, then that type should be specified explicitly.
-- **classifier** - sets the classifier of the artifact you want to configure if multiple artifacts matches the groupId/artifactId/type. Use the mainArtifactId ('none' by default) to define the main artifact (e.g. the artifact without a classifier).
+- **classifier** - sets the classifier of the artifact you want to configure if multiple artifacts match the groupId/artifactId/type. Use the mainArtifactId ('none' by default) to define the main artifact (e.g. the artifact without a classifier).
 - **bundleDir** - sets the location of this artifact inside the ear archive. If not set, this artifact will be packaged in the root of the archive.
 - **bundleFileName** - sets the new name of this artifact inside the ear archive. If not set, the artifact's filename in the repository is used.
 - **excluded** - set to true to exclude this artifact from being packaged into the ear archive. Default is false.
@@ -210,7 +210,7 @@ The following configuration options are available for WebModule:
 - **groupId** - sets the groupId of the artifact you want to configure.
 - **artifactId** - sets the artifactId of the artifact you want to configure.
 - **type** - sets the type of the artifact you want to configure. Default is 'war'.
-- **classifier** - sets the classifier of the artifact you want to configure if multiple artifacts matches the groupId/artifactId/type. Use the mainArtifactId ('none' by default) to define the main artifact (e.g. the artifact without a classifier).
+- **classifier** - sets the classifier of the artifact you want to configure if multiple artifacts match the groupId/artifactId/type. Use the mainArtifactId ('none' by default) to define the main artifact (e.g. the artifact without a classifier).
 - **bundleDir** - sets the location of this artifact inside the ear archive. If not set, this artifact will be packaged in the root of the archive.
 - **bundleFileName** - sets the new name of this artifact inside the ear archive. If not set, the artifact's filename in the repository is used.
 - **excluded** - set to true to exclude this artifact from being packaged into the ear archive. Default is false.
@@ -230,7 +230,7 @@ The following configuration options are available for WsrModule:
 - **groupId** - sets the groupId of the artifact you want to configure.
 - **artifactId** - sets the artifactId of the artifact you want to configure.
 - **type** - sets the type of the artifact you want to configure. Default is 'wsr'.
-- **classifier** - sets the classifier of the artifact you want to configure if multiple artifacts matches the groupId/artifactId/type. Use the mainArtifactId ('none' by default) to define the main artifact (e.g. the artifact without a classifier).
+- **classifier** - sets the classifier of the artifact you want to configure if multiple artifacts match the groupId/artifactId/type. Use the mainArtifactId ('none' by default) to define the main artifact (e.g. the artifact without a classifier).
 - **bundleDir** - sets the location of this artifact inside the ear archive. If not set, this artifact will be packaged in the root of the archive.
 - **bundleFileName** - sets the new name of this artifact inside the ear archive. If not set, the artifact's filename in the repository is used.
 - **excluded** - set to true to exclude this artifact from being packaged into the ear archive. Default is false.
@@ -249,7 +249,7 @@ The following configuration options are available for HarModule:
 - **groupId** - sets the groupId of the artifact you want to configure.
 - **artifactId** - sets the artifactId of artifact you want to configure.
 - **type** - sets the type of the artifact you want to configure. Default is 'har'. If the artifact you want to configure is built with [JBoss Packaging Maven Plugin](https://github.com/mojohaus/jboss-packaging-maven-plugin) and has 'jboss-har' type, then that type should be specified explicitly.
-- **classifier** - sets the classifier of the artifact you want to configure if multiple artifacts matches the groupId/artifactId/type. Use the mainArtifactId ('none' by default) to define the main artifact (e.g. the artifact without a classifier).
+- **classifier** - sets the classifier of the artifact you want to configure if multiple artifacts match the groupId/artifactId/type. Use the mainArtifactId ('none' by default) to define the main artifact (e.g. the artifact without a classifier).
 - **bundleDir** - sets the location of this artifact inside the ear archive. If not set, this artifact will be packaged in the root of the archive.
 - **bundleFileName** - sets the new name of this artifact inside the ear archive. If not set, the artifact's filename in the repository is used.
 - **excluded** - set to true to exclude this artifact from being packaged into the ear archive. Default is false.
@@ -266,7 +266,7 @@ The following configuration options are available for AppClientModule:
 - **groupId** - sets the groupId of the artifact you want to configure.
 - **artifactId** - sets the artifactId of the artifact you want to configure.
 - **type** - sets the type of the artifact you want to configure. Default is 'app-client'.
-- **classifier** - sets the classifier of the artifact you want to configure if multiple artifacts matches the groupId/artifactId/type. Use the mainArtifactId ('none' by default) to define the main artifact (e.g. the artifact without a classifier).
+- **classifier** - sets the classifier of the artifact you want to configure if multiple artifacts match the groupId/artifactId/type. Use the mainArtifactId ('none' by default) to define the main artifact (e.g. the artifact without a classifier).
 - **bundleDir** - sets the location of this artifact inside the ear archive. If not set, this artifact will be packaged in the root of the archive.
 - **bundleFileName** - sets the new name of this artifact inside the ear archive. If not set, the artifact's filename in the repository is used.
 - **excluded** - set to true to exclude this artifact from being packaged into the ear archive. Default is false.
