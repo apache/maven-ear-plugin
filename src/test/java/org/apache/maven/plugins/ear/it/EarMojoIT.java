@@ -20,10 +20,12 @@ package org.apache.maven.plugins.ear.it;
 
 import java.io.File;
 import java.io.FileInputStream;
+import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.attribute.FileTime;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -32,6 +34,8 @@ import java.util.Properties;
 import java.util.jar.JarFile;
 import java.util.jar.JarInputStream;
 import java.util.jar.Manifest;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 import org.codehaus.plexus.util.FileUtils;
 import org.junit.jupiter.api.Test;
@@ -953,7 +957,7 @@ class EarMojoIT extends AbstractEarPluginIT {
 
         // "Clean" build - target directories and files do not exist
         // Pass cleanBeforeExecute parameter to ensure that target location is cleaned before Mojo execution
-        doTestProject(
+        File baseDir = doTestProject(
                 "project-088",
                 "ear",
                 expectedArtifacts,
@@ -962,6 +966,14 @@ class EarMojoIT extends AbstractEarPluginIT {
                 artifactsToValidateManifestDirectory,
                 expectedClassPathElements,
                 true);
+        Path earDirectory =
+                getEarDirectory(new File(baseDir, "ear"), "project-088").toPath();
+        List<Path> currentFiles = listFiles(earDirectory);
+        // Leftovers of an earlier build, older than the next one: at the root and inside the unpacked EJB
+        for (String leftover : new String[] {"stale.txt", ejbModule + "/stale.txt"}) {
+            Path file = Files.createFile(earDirectory.resolve(leftover));
+            Files.setLastModifiedTime(file, FileTime.fromMillis(0));
+        }
         // "Dirty" build - target directories and files exist
         doTestProject(
                 "project-088",
@@ -972,6 +984,13 @@ class EarMojoIT extends AbstractEarPluginIT {
                 artifactsToValidateManifestDirectory,
                 expectedClassPathElements,
                 false);
+        assertEquals(currentFiles, listFiles(earDirectory));
+    }
+
+    private static List<Path> listFiles(Path directory) throws IOException {
+        try (Stream<Path> files = Files.walk(directory)) {
+            return files.filter(Files::isRegularFile).sorted().collect(Collectors.toList());
+        }
     }
 
     /**
