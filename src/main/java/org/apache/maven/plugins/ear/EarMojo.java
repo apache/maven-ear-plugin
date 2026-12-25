@@ -42,6 +42,7 @@ import java.nio.file.attribute.FileTime;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Objects;
 
@@ -894,7 +895,7 @@ public class EarMojo extends AbstractEarMojo {
     }
 
     private Collection<String> initOutdatedResources() {
-        final Collection<String> outdatedResources = new ArrayList<>();
+        final Collection<String> outdatedResources = new LinkedHashSet<>();
 
         if (getWorkDirectory().exists()) {
             try {
