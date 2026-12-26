@@ -107,7 +107,7 @@ Also, if you inspect the `MANIFEST.MF` of WAR, SAR and HAR modules of EAR you wi
 
 If an archive representing the EAR module has non-standard location of libraries, then this location can be configured using the `libDirectory` property.
 
-Here is example for SAR which contains libraries at the root of the archive (refer to [sarModule](../modules.html#sarModule) for description of `libDirectory` property):
+Here is an example for SAR which contains libraries at the root of the archive (refer to [sarModule](../modules.html#sarModule) for description of `libDirectory` property):
 
 ```xml
 <project>

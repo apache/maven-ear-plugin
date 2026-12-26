@@ -21,9 +21,9 @@ See the License for the specific language governing permissions and
 limitations under the License.
 -->
 
-# Specifying Ejb Ref entries For The Generated application.xml
+# Specifying EJB Ref entries for the Generated application.xml
 
-Ejb Ref entries can be added as from the JavaEE 6 spec. For instance:
+EJB Ref entries can be added since the Java EE 6 spec. For instance:
 
 ```xml
   <build>
