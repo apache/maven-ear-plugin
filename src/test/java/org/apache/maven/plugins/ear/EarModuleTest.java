@@ -115,29 +115,27 @@ class EarModuleTest {
     }
 
     @Test
-    void gettersDoNotModifyConfiguredPaths() {
+    void gettersDoNotModifyConfiguredPaths() throws Exception {
         AbstractEarModule module = new JarModule();
-        module.bundleDir = "/APP-INF/lib";
-        module.libDirectory = "/libraries";
-        module.bundleFileName = "library.jar";
+        DefaultPlexusConfiguration configuration = new DefaultPlexusConfiguration("module");
+        configuration.addChild("bundleDir", "/APP-INF/lib");
+        configuration.addChild("libDirectory", "/libraries");
+        configuration.addChild("bundleFileName", "library.jar");
+        new ObjectWithFieldsConverter()
+                .processConfiguration(
+                        new DefaultConverterLookup(),
+                        module,
+                        getClass().getClassLoader(),
+                        configuration,
+                        new DefaultExpressionEvaluator());
 
-        String bundleDir1 = module.getBundleDir();
-        assertEquals("/APP-INF/lib", bundleDir1);
-        assertEquals("/APP-INF/lib", module.bundleDir);
-
-        String bundleDir2 = module.getBundleDir();
-        assertEquals(bundleDir1, bundleDir2);
-        assertEquals("/APP-INF/lib", module.bundleDir);
-
-        String libDir1 = module.getLibDir();
-        assertEquals("/libraries", libDir1);
-        assertEquals("/libraries", module.libDirectory);
-
-        String libDir2 = module.getLibDir();
-        assertEquals(libDir1, libDir2);
-        assertEquals("/libraries", module.libDirectory);
+        assertEquals("/APP-INF/lib", module.getBundleDir());
+        assertEquals("/APP-INF/lib", module.getBundleDir());
+        assertEquals("/libraries", module.getLibDir());
+        assertEquals("/libraries", module.getLibDir());
 
         assertEquals("APP-INF/lib/library.jar", module.getUri());
-        assertEquals("/APP-INF/lib", module.bundleDir);
+        assertEquals("/APP-INF/lib", module.getBundleDir());
+        assertEquals("/libraries", module.getLibDir());
     }
 }
