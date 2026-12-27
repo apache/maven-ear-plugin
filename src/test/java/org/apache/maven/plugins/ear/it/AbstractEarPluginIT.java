@@ -23,7 +23,6 @@ import javax.xml.parsers.DocumentBuilderFactory;
 import javax.xml.parsers.ParserConfigurationException;
 
 import java.io.File;
-import java.io.FileOutputStream;
 import java.io.FilenameFilter;
 import java.io.IOException;
 import java.io.InputStream;
@@ -32,6 +31,7 @@ import java.io.Writer;
 import java.net.URISyntaxException;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
 import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -88,9 +88,11 @@ public abstract class AbstractEarPluginIT {
      */
     protected File executeMojo(final String projectName, boolean expectNoError, boolean cleanBeforeExecute)
             throws IOException {
-        System.out.println("  Building: " + projectName);
+        return executeMojo(getTestDir(projectName), expectNoError, cleanBeforeExecute);
+    }
 
-        File testDir = getTestDir(projectName);
+    protected File executeMojo(File testDir, boolean expectNoError, boolean cleanBeforeExecute) throws IOException {
+        String projectName = testDir.getName();
 
         String mavenHome = System.getProperty("maven.home");
         if (mavenHome == null || mavenHome.isEmpty()) {
@@ -152,7 +154,7 @@ public abstract class AbstractEarPluginIT {
      */
     private static void writeBuildLog(final File testDir, final ExecutorResult result) throws IOException {
         File logFile = new File(testDir, "log.txt");
-        try (Writer writer = new OutputStreamWriter(new FileOutputStream(logFile), StandardCharsets.UTF_8)) {
+        try (Writer writer = new OutputStreamWriter(Files.newOutputStream(logFile.toPath()), StandardCharsets.UTF_8)) {
             writer.write(result.stdOutString().orElse(""));
             writer.write(result.stdErrString().orElse(""));
         }

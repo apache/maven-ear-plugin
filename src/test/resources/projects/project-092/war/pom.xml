@@ -32,8 +32,8 @@ under the License.
   <packaging>war</packaging>
   <dependencies>
     <dependency>
-      <groupId>commons-lang</groupId>
-      <artifactId>commons-lang</artifactId>
+      <groupId>eartest</groupId>
+      <artifactId>lang-sample-one</artifactId>
     </dependency>
     <dependency>
       <groupId>eartest</groupId>

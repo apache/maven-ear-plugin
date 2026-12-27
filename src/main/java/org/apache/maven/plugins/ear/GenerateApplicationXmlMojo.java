@@ -183,6 +183,15 @@ public class GenerateApplicationXmlMojo extends AbstractEarMojo {
         // Handle application.xml
         if (!generateApplicationXml) {
             getLog().debug("Generation of application.xml is disabled");
+            File generated = new File(generatedDescriptorLocation, "application.xml");
+            File staged = new File(getWorkDirectory(), "META-INF/application.xml");
+            try {
+                if (generated.isFile() && staged.isFile() && FileUtils.contentEquals(generated, staged)) {
+                    Files.deleteIfExists(staged.toPath());
+                }
+            } catch (IOException e) {
+                throw new MojoExecutionException("Unable to remove the previously generated application.xml", e);
+            }
         } else {
             final JavaEEVersion javaEEVersion = JavaEEVersion.getJavaEEVersion(version);
 

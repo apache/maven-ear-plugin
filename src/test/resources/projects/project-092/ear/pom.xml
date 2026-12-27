@@ -30,8 +30,8 @@ under the License.
   <packaging>ear</packaging>
   <dependencies>
     <dependency>
-      <groupId>commons-lang</groupId>
-      <artifactId>commons-lang</artifactId>
+      <groupId>eartest</groupId>
+      <artifactId>lang-sample-one</artifactId>
       <scope>provided</scope>
     </dependency>
     <dependency>

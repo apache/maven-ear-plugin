@@ -48,9 +48,9 @@ for ( String included : includedEntries ) {
 
 Manifest manifest = jar.getManifest()
 String manifestClassPath = manifest.getMainAttributes().getValue("Class-Path")
-assert manifestClassPath.equals("commons-lang-commons-lang-2.6.jar") : "Missing entry in war MANIFEST.MF: commons-lang-commons-lang-2.6.jar"
+assert manifestClassPath.equals("eartest-lang-sample-one-1.0.jar") : "Missing entry in war MANIFEST.MF: eartest-lang-sample-one-1.0.jar"
 
-String[] excludedEntries = ["WEB-INF/lib/commons-lang-commons-lang-2.6.jar"]
+String[] excludedEntries = ["WEB-INF/lib/eartest-lang-sample-one-1.0.jar"]
 for ( String excluded : excludedEntries ) {
     System.out.println( "Checking for excluded artifact " + excluded )
     if ( jar.getEntry( excluded ) != null ) {
@@ -67,7 +67,7 @@ assert jarFile.isFile() : "Missing file: " + jarFile
 
 jar = new JarFile( jarFile )
 
-includedEntries = ["WEB-INF/web.xml", "META-INF/MANIFEST.MF", "WEB-INF/lib/commons-lang-2.6.jar"]
+includedEntries = ["WEB-INF/web.xml", "META-INF/MANIFEST.MF", "WEB-INF/lib/lang-sample-one-1.0.jar"]
 for ( String included : includedEntries ) {
     System.out.println( "Checking for included archive entry " + included )
     if ( jar.getEntry( included ) == null ) {

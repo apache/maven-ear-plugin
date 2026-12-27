@@ -30,6 +30,7 @@ import java.nio.file.FileSystems;
 import java.nio.file.FileVisitResult;
 import java.nio.file.Files;
 import java.nio.file.LinkOption;
+import java.nio.file.NoSuchFileException;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.nio.file.ProviderMismatchException;
@@ -41,6 +42,7 @@ import java.nio.file.attribute.FileTime;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Objects;
 
@@ -51,6 +53,7 @@ import org.apache.maven.artifact.DependencyResolutionRequiredException;
 import org.apache.maven.execution.MavenSession;
 import org.apache.maven.plugin.MojoExecutionException;
 import org.apache.maven.plugin.MojoFailureException;
+import org.apache.maven.plugin.logging.Log;
 import org.apache.maven.plugins.annotations.LifecyclePhase;
 import org.apache.maven.plugins.annotations.Mojo;
 import org.apache.maven.plugins.annotations.Parameter;
@@ -58,6 +61,7 @@ import org.apache.maven.plugins.annotations.ResolutionScope;
 import org.apache.maven.plugins.ear.util.EarMavenArchiver;
 import org.apache.maven.plugins.ear.util.JavaEEVersion;
 import org.apache.maven.project.MavenProjectHelper;
+import org.apache.maven.shared.filtering.ChangeDetection;
 import org.apache.maven.shared.filtering.FilterWrapper;
 import org.apache.maven.shared.filtering.MavenFileFilter;
 import org.apache.maven.shared.filtering.MavenFilteringException;
@@ -424,6 +428,9 @@ public class EarMojo extends AbstractEarMojo {
                                 && (module.shouldUnpack() == null || module.shouldUnpack()))
                         || (module.shouldUnpack() != null && module.shouldUnpack())) {
                     getLog().debug("Copying artifact [" + module + "] to [" + module.getUri() + "] (unpacked)");
+                    if (destinationFile.isFile()) {
+                        Files.delete(destinationFile.toPath());
+                    }
                     // Make sure that the destination is a directory to avoid plexus nasty stuff :)
                     if (!destinationFile.isDirectory() && !destinationFile.mkdirs()) {
                         throw new MojoExecutionException("Error creating " + destinationFile);
@@ -434,7 +441,14 @@ public class EarMojo extends AbstractEarMojo {
                         changeManifestClasspath(module, destinationFile, javaEEVersion, outdatedResources);
                     }
                 } else {
-                    if (sourceFile.lastModified() > destinationFile.lastModified()) {
+                    if (destinationFile.isDirectory()) {
+                        FileUtils.deleteDirectory(destinationFile);
+                    }
+                    boolean rewriteManifest = module.changeManifestClasspath() && shouldRewriteManifest(module);
+                    if (!destinationFile.exists()
+                            || rewriteManifest
+                            || sourceFile.lastModified() > destinationFile.lastModified()
+                            || !FileUtils.contentEquals(sourceFile, destinationFile)) {
                         getLog().debug("Copying artifact [" + module + "] to [" + module.getUri() + "]");
                         createParentIfNecessary(destinationFile);
                         Files.copy(
@@ -442,7 +456,7 @@ public class EarMojo extends AbstractEarMojo {
                                 destinationFile.toPath(),
                                 LinkOption.NOFOLLOW_LINKS,
                                 StandardCopyOption.REPLACE_EXISTING);
-                        if (module.changeManifestClasspath()) {
+                        if (rewriteManifest) {
                             changeManifestClasspath(module, destinationFile, javaEEVersion, outdatedResources);
                         }
                     } else {
@@ -639,7 +653,7 @@ public class EarMojo extends AbstractEarMojo {
             throws MavenFilteringException, IOException, MojoExecutionException {
         createParentIfNecessary(target);
         if (filtering && !isNonFilteredExtension(source.getName())) {
-            mavenFileFilter.copyFile(source, target, true, getFilterWrappers(), encoding);
+            mavenFileFilter.copyFile(source, target, true, getFilterWrappers(), encoding, ChangeDetection.CONTENT);
         } else {
             Files.copy(
                     source.toPath(), target.toPath(), LinkOption.NOFOLLOW_LINKS, StandardCopyOption.REPLACE_EXISTING);
@@ -680,11 +694,15 @@ public class EarMojo extends AbstractEarMojo {
         return filterWrappers;
     }
 
+    private boolean shouldRewriteManifest(EarModule module) {
+        return module.getLibDir() == null || skinnyModules || (skinnyWars && module instanceof WebModule);
+    }
+
     private void changeManifestClasspath(
             EarModule module, File original, JavaEEVersion javaEEVersion, Collection<String> outdatedResources)
             throws MojoFailureException {
         final String moduleLibDir = module.getLibDir();
-        if (!((moduleLibDir == null) || skinnyModules || (skinnyWars && module instanceof WebModule))) {
+        if (!shouldRewriteManifest(module)) {
             return;
         }
 
@@ -751,7 +769,7 @@ public class EarMojo extends AbstractEarMojo {
                     // We use the original name, cause in case of outputFileNameMapping
                     // we could not not delete it and it will end up in the resulting EAR and the WAR
                     // will not be cleaned up.
-                    final Path workLibDir = workDirectory.resolve(moduleLibDir);
+                    final Path workLibDir = resolveModuleLibDirectory(workDirectory, moduleLibDir);
                     Path artifact =
                             workLibDir.resolve(module.getArtifact().getFile().getName());
 
@@ -802,15 +820,19 @@ public class EarMojo extends AbstractEarMojo {
                 if (module.equals(otherModule)) {
                     continue;
                 }
-                final int moduleClassPathIndex = findModuleInClassPathElements(classPathElements, otherModule);
+                String relativeUri = relativeModuleUri(module, otherModule);
+                int moduleClassPathIndex = classPathElements.indexOf(relativeUri);
+                if (moduleClassPathIndex == -1) {
+                    moduleClassPathIndex = findModuleInClassPathElements(classPathElements, otherModule);
+                }
                 if (moduleClassPathIndex != -1) {
                     if (otherModule.isClassPathItem()) {
-                        classPathElements.set(moduleClassPathIndex, otherModule.getUri());
+                        classPathElements.set(moduleClassPathIndex, relativeUri);
                     } else {
                         classPathElements.remove(moduleClassPathIndex);
                     }
                 } else if (otherModule.isClassPathItem() && classPathExtension) {
-                    classPathElements.add(otherModule.getUri());
+                    classPathElements.add(relativeUri);
                 }
             }
 
@@ -857,6 +879,18 @@ public class EarMojo extends AbstractEarMojo {
         }
     }
 
+    private static String relativeModuleUri(EarModule module, EarModule dependency) {
+        Path moduleDirectory = Paths.get(module.getUri()).normalize().getParent();
+        Path dependencyPath = Paths.get(dependency.getUri()).normalize();
+        return (moduleDirectory == null ? dependencyPath : moduleDirectory.relativize(dependencyPath))
+                .toString()
+                .replace(File.separatorChar, '/');
+    }
+
+    static Path resolveModuleLibDirectory(Path moduleRoot, String configuredPath) {
+        return moduleRoot.resolve(AbstractEarModule.cleanArchivePath(configuredPath));
+    }
+
     private static Manifest readManifest(Path manifestFile) throws IOException {
         // Read the manifest from disk
         try (InputStream in = Files.newInputStream(manifestFile)) {
@@ -865,7 +899,7 @@ public class EarMojo extends AbstractEarMojo {
     }
 
     private Collection<String> initOutdatedResources() {
-        final Collection<String> outdatedResources = new ArrayList<>();
+        final Collection<String> outdatedResources = new LinkedHashSet<>();
 
         if (getWorkDirectory().exists()) {
             try {
@@ -894,11 +928,23 @@ public class EarMojo extends AbstractEarMojo {
 
         for (String outdatedResource : outdatedResources) {
             File resourceFile = new File(getWorkDirectory(), outdatedResource);
-            if (resourceFile.lastModified() < startTime) {
-                getLog().debug("deleting outdated resource " + outdatedResource);
-                getLog().debug(outdatedResource + " last modified: " + resourceFile.lastModified());
-                resourceFile.delete();
+            deleteOutdatedResource(resourceFile.toPath(), startTime, getLog());
+        }
+    }
+
+    static void deleteOutdatedResource(Path resource, long startTime, Log log) {
+        try {
+            long lastModified = Files.getLastModifiedTime(resource, LinkOption.NOFOLLOW_LINKS)
+                    .toMillis();
+            if (lastModified < startTime) {
+                log.debug("deleting outdated resource " + resource);
+                log.debug(resource + " last modified: " + lastModified);
+                Files.deleteIfExists(resource);
             }
+        } catch (NoSuchFileException ignored) {
+            // The resource may have been removed after it was added to outdatedResources.
+        } catch (IOException e) {
+            log.warn("Failed to delete outdated resource: " + resource.toAbsolutePath(), e);
         }
     }
 

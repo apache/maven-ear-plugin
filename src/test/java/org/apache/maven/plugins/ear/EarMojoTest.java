@@ -76,4 +76,11 @@ class EarMojoTest {
         assertEquals(Arrays.asList("jar", "war"), EarMojo.parseUnpackTypes("jar, ,war"));
         assertEquals(Arrays.asList(), EarMojo.parseUnpackTypes(null));
     }
+
+    @Test
+    void rootLibraryDirectoryResolvesInsideUnpackedModule() {
+        Path moduleRoot = tempDir.toPath();
+
+        assertEquals(moduleRoot, EarMojo.resolveModuleLibDirectory(moduleRoot, "/"));
+    }
 }

@@ -75,17 +75,17 @@ void assertJar(String fileName, String[] includedEntries, String[] excludedEntri
     }
 }
 
-String[] includedEntries = ["WEB-INF/web.xml", "META-INF/MANIFEST.MF", "WEB-INF/lib/commons-lang-2.6.jar"]
+String[] includedEntries = ["WEB-INF/web.xml", "META-INF/MANIFEST.MF", "WEB-INF/lib/lang-sample-one-1.0.jar"]
 
 assertJar("war-module-one/target/war-module-one-1.0.war", includedEntries, null, false, null)
 
-String[] expectedClassPathElements = ["commons-lang-2.6.jar"]
+String[] expectedClassPathElements = ["lang-sample-one-1.0.jar"]
 
 assertJar("war-module-two/target/war-module-two-1.0.war", includedEntries, null, true, expectedClassPathElements)
 
 includedEntries = ["WEB-INF/web.xml", "META-INF/MANIFEST.MF"]
 
-String[] excludedEntries = ["WEB-INF/lib/commons-lang-2.6.jar"]
+String[] excludedEntries = ["WEB-INF/lib/lang-sample-one-1.0.jar"]
 
 expectedClassPathElements = []
 
@@ -95,7 +95,7 @@ assertJar("ear-module/target/ear-module-1.0/org.apache.maven.its.ear.skinnywars-
 assertJar("ear-module/target/ear-module-1.0/org.apache.maven.its.ear.skinnywars-war-module-two-1.0.war",
         includedEntries, excludedEntries, true, expectedClassPathElements)
 
-excludedEntries = ["commons-lang-2.6.jar", "lib/commons-lang-2.6.jar"]
+excludedEntries = ["lang-sample-one-1.0.jar", "lib/lang-sample-one-1.0.jar"]
 
 assertJar("ear-module/target/ear-module-1.0.ear", null, excludedEntries, false, null)
 

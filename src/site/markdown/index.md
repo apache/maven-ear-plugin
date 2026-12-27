@@ -45,6 +45,10 @@ For available configuration options for these artifacts, please see the [modules
 
 For more information please visit [Jakarta EE](https://jakarta.ee/) [Java EE at a glance](https://www.oracle.com/java/technologies/java-ee-glance.html).
 
+## Version 3.5.0
+
+- Require _Maven 3.9.0_ at least.
+
 ## Version 3.4.0
 
 - Require _Maven 3.6.3_ at least.
@@ -66,7 +70,7 @@ Starting with version 3.0.0 the usage of **fileNameMapping** has been removed. I
 
 EAR Plugin has two goals:
 
-- [ear:ear](./ear-mojo.html) generates J2EE Enterprise Archive (EAR) files.
+- [ear:ear](./ear-mojo.html) generates Java EE / Jakarta EE Enterprise Archive (EAR) files.
 - [ear:generate-application-xml](./generate-application-xml-mojo.html) generates the deployment descriptor file(s).
 ## Usage
 
