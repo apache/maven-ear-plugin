@@ -18,6 +18,7 @@
  */
 package org.apache.maven.plugins.ear;
 
+import java.util.Locale;
 import java.util.Set;
 
 import org.apache.maven.artifact.Artifact;
@@ -199,10 +200,11 @@ public abstract class AbstractEarModule implements EarModule {
     @Override
     public String getUri() {
         if (uri == null) {
-            if (getBundleDir() == null) {
+            String bundleDirectory = cleanArchivePath(getBundleDir());
+            if (bundleDirectory == null) {
                 uri = getBundleFileName();
             } else {
-                uri = getBundleDir() + getBundleFileName();
+                uri = bundleDirectory + getBundleFileName();
             }
         }
         return uri;
@@ -249,7 +251,6 @@ public abstract class AbstractEarModule implements EarModule {
      * @return the custom bundle directory
      */
     public String getBundleDir() {
-        bundleDir = cleanArchivePath(bundleDir);
         return bundleDir;
     }
 
@@ -258,7 +259,6 @@ public abstract class AbstractEarModule implements EarModule {
      */
     @Override
     public String getLibDir() {
-        libDirectory = cleanArchivePath(libDirectory);
         return libDirectory;
     }
 
@@ -353,16 +353,18 @@ public abstract class AbstractEarModule implements EarModule {
             writer.addAttribute("id", getModuleId());
         } else if (generateId) {
             // No module id was specified but one should be generated.
-            // FIXME: Should we use the mapping using outputFileNameMapping instead
-            // of doing this on our own?
+            // Keep module IDs independent of outputFileNameMapping: that mapping controls archive file names,
+            // which may contain a version or characters unsuitable for an XML ID. Preserve the existing ID format.
             Artifact theArtifact = getArtifact();
-            String generatedId = theArtifact.getType().toUpperCase() + "_" + theArtifact.getGroupId() + "."
-                    + theArtifact.getArtifactId();
-            if (null != theArtifact.getClassifier()
-                    && !theArtifact.getClassifier().trim().isEmpty()) {
-                generatedId += "-" + theArtifact.getClassifier().trim();
+            if (theArtifact != null) {
+                String generatedId = theArtifact.getType().toUpperCase(Locale.ROOT) + "_" + theArtifact.getGroupId()
+                        + "." + theArtifact.getArtifactId();
+                if (null != theArtifact.getClassifier()
+                        && !theArtifact.getClassifier().trim().isEmpty()) {
+                    generatedId += "-" + theArtifact.getClassifier().trim();
+                }
+                writer.addAttribute("id", generatedId);
             }
-            writer.addAttribute("id", generatedId);
         }
     }
 

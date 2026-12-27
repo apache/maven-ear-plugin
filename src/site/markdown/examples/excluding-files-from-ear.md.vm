@@ -155,7 +155,7 @@ With all the Maven configuration done, the resulting directory layout would look
 Transitive artifacts
 --------------------
 
-For those who have good reason to exclude transitive dependencies, they can configure their `pom.xml` like this when using Maven3
+For those who have good reason to exclude transitive dependencies, they can configure their `pom.xml` like this when using Maven 3
 
 ```xml
   <dependency>
@@ -171,4 +171,4 @@ For those who have good reason to exclude transitive dependencies, they can conf
   </dependency>
 ```
 
-As you can see `exclusions` support wildcard expressions, so you can have fast and full control over all the dependencies you'd like to exclude. 
+As you can see `exclusions` support wildcard expressions, so you can have fine-grained control over all the dependencies you'd like to exclude.

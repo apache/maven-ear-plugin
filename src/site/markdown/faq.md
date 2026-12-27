@@ -27,7 +27,7 @@ under the License.
 
 1. [What is an EAR archive?](#what-is-ear)
 2. [The EAR Plugin throws an exception when encountering artifact types it is unfamiliar with. Is this a bug?](#har-files)
-3. [How can I avoid to generate a display-name entry in the generated application.xml?](#avoid-display-name)
+3. [How can I avoid generating a display-name entry in the generated application.xml?](#avoid-display-name)
 4. [When should one use the modules configuration?](#when-should-one-use-the-modules)
 
 <a id="what-is-ear"></a>
@@ -47,7 +47,7 @@ section.
 
 <a id="avoid-display-name"></a>
 
-### How can I avoid to generate a display-name entry in the generated application.xml?
+### How can I avoid generating a display-name entry in the generated application.xml?
 
 By default, the plugin will always generate a display-name with the id of the project if a custom one is not
 provided through configuration. If for some reason you don't want any display-name at all, just use the

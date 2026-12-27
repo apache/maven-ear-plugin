@@ -20,17 +20,22 @@ package org.apache.maven.plugins.ear.it;
 
 import java.io.File;
 import java.io.FileInputStream;
+import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.attribute.FileTime;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Properties;
 import java.util.jar.JarFile;
+import java.util.jar.JarInputStream;
 import java.util.jar.Manifest;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 import org.codehaus.plexus.util.FileUtils;
 import org.junit.jupiter.api.Test;
@@ -46,6 +51,18 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class EarMojoIT extends AbstractEarPluginIT {
 
     @Test
+    void testNestedSkinnyWarClassPath() throws Exception {
+        String projectName = "project-603";
+        File project = executeMojo(projectName, true, false);
+        try (JarFile ear = new JarFile(getEarArchive(project, projectName));
+                JarInputStream war = new JarInputStream(
+                        ear.getInputStream(ear.getJarEntry("apps/eartest-war-sample-one-1.0.war")))) {
+            assertEquals(
+                    "../shared/eartest-jar-sample-one-1.0.jar",
+                    war.getManifest().getMainAttributes().getValue("Class-Path"));
+        }
+    }
+
     void testDisableApplicationXmlWithoutClean() throws Exception {
         String projectName = "project-605";
         File project = executeMojo(projectName, true, false);
@@ -70,6 +87,25 @@ class EarMojoIT extends AbstractEarPluginIT {
     @Test
     void testProject001() throws Exception {
         doTestProject("project-001", new String[] {"eartest-ejb-sample-one-1.0.jar"});
+    }
+
+    @Test
+    void testDisableSkinnyWarsWithoutClean() throws Exception {
+        String projectName = "project-604";
+        File project = executeMojo(projectName, true, false);
+        Path pom = project.toPath().resolve("pom.xml");
+        String originalPom = new String(Files.readAllBytes(pom), StandardCharsets.UTF_8);
+        Files.write(
+                pom,
+                originalPom
+                        .replace("<skinnyWars>true</skinnyWars>", "<skinnyWars>false</skinnyWars>")
+                        .getBytes(StandardCharsets.UTF_8));
+        executeMojo(project, true, false);
+        try (JarFile ear = new JarFile(getEarArchive(project, projectName));
+                JarInputStream war =
+                        new JarInputStream(ear.getInputStream(ear.getJarEntry("eartest-war-sample-one-1.0.war")))) {
+            assertNull(war.getManifest().getMainAttributes().getValue("Class-Path"));
+        }
     }
 
     /**
@@ -921,7 +957,7 @@ class EarMojoIT extends AbstractEarPluginIT {
 
         // "Clean" build - target directories and files do not exist
         // Pass cleanBeforeExecute parameter to ensure that target location is cleaned before Mojo execution
-        doTestProject(
+        File baseDir = doTestProject(
                 "project-088",
                 "ear",
                 expectedArtifacts,
@@ -930,6 +966,14 @@ class EarMojoIT extends AbstractEarPluginIT {
                 artifactsToValidateManifestDirectory,
                 expectedClassPathElements,
                 true);
+        Path earDirectory =
+                getEarDirectory(new File(baseDir, "ear"), "project-088").toPath();
+        List<Path> currentFiles = listFiles(earDirectory);
+        // Leftovers of an earlier build, older than the next one: at the root and inside the unpacked EJB
+        for (String leftover : new String[] {"stale.txt", ejbModule + "/stale.txt"}) {
+            Path file = Files.createFile(earDirectory.resolve(leftover));
+            Files.setLastModifiedTime(file, FileTime.fromMillis(0));
+        }
         // "Dirty" build - target directories and files exist
         doTestProject(
                 "project-088",
@@ -940,6 +984,13 @@ class EarMojoIT extends AbstractEarPluginIT {
                 artifactsToValidateManifestDirectory,
                 expectedClassPathElements,
                 false);
+        assertEquals(currentFiles, listFiles(earDirectory));
+    }
+
+    private static List<Path> listFiles(Path directory) throws IOException {
+        try (Stream<Path> files = Files.walk(directory)) {
+            return files.filter(Files::isRegularFile).sorted().collect(Collectors.toList());
+        }
     }
 
     /**
@@ -1512,5 +1563,29 @@ class EarMojoIT extends AbstractEarPluginIT {
         expected.put("eartest:jar-sample-two:jar", "libs/eartest-jar-sample-two-1.0.jar");
         expected.put("eartest:sar-sample-one:sar", "sar-sample-one.sar");
         assertEquals(expected, new HashMap<>(map));
+    }
+
+    @Test
+    void testSwitchBetweenPackedAndUnpackedWar() throws Exception {
+        String projectName = "project-602";
+        File project = executeMojo(projectName, true, false);
+        Path pom = project.toPath().resolve("pom.xml");
+        String originalPom = new String(Files.readAllBytes(pom), StandardCharsets.UTF_8);
+        Files.write(
+                pom,
+                originalPom
+                        .replace("<unpackTypes>war</unpackTypes>", "<unpackTypes></unpackTypes>")
+                        .getBytes(StandardCharsets.UTF_8));
+        executeMojo(project, true, false);
+        String war = "eartest-war-sample-one-1.0.war";
+        try (JarFile ear = new JarFile(getEarArchive(project, projectName))) {
+            assertTrue(ear.getJarEntry(war) != null && !ear.getJarEntry(war).isDirectory(), "Expected a packed WAR");
+        }
+
+        Files.write(pom, originalPom.getBytes(StandardCharsets.UTF_8));
+        executeMojo(project, true, false);
+        try (JarFile ear = new JarFile(getEarArchive(project, projectName))) {
+            assertTrue(ear.getJarEntry(war + "/index.jsp") != null, "Expected an exploded WAR");
+        }
     }
 }
