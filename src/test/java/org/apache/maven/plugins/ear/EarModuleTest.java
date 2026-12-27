@@ -113,4 +113,29 @@ class EarModuleTest {
         assertTrue(exception.getMessage().contains("Could not resolve artifact"));
         assertTrue(exception.getMessage().contains("null:null:jar"));
     }
+
+    @Test
+    void gettersDoNotModifyConfiguredPaths() throws Exception {
+        AbstractEarModule module = new JarModule();
+        DefaultPlexusConfiguration configuration = new DefaultPlexusConfiguration("module");
+        configuration.addChild("bundleDir", "/APP-INF/lib");
+        configuration.addChild("libDirectory", "/libraries");
+        configuration.addChild("bundleFileName", "library.jar");
+        new ObjectWithFieldsConverter()
+                .processConfiguration(
+                        new DefaultConverterLookup(),
+                        module,
+                        getClass().getClassLoader(),
+                        configuration,
+                        new DefaultExpressionEvaluator());
+
+        assertEquals("/APP-INF/lib", module.getBundleDir());
+        assertEquals("/APP-INF/lib", module.getBundleDir());
+        assertEquals("/libraries", module.getLibDir());
+        assertEquals("/libraries", module.getLibDir());
+
+        assertEquals("APP-INF/lib/library.jar", module.getUri());
+        assertEquals("/APP-INF/lib", module.getBundleDir());
+        assertEquals("/libraries", module.getLibDir());
+    }
 }
